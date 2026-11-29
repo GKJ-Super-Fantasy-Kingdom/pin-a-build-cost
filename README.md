@@ -25,6 +25,20 @@ Get the released mod from [Thunderstore](https://thunderstore.io/c/super-fantasy
 2. For the shortcut, focus the offer and press **Tab** on keyboard, **Y** on Xbox, or **Triangle** on PlayStation by default. A panel with one offer also accepts the shortcut from another control, such as **Cancel** in Repair Church.
 3. Choose **Replace Pin** on another offer to switch targets. Moving focus there keeps your original pin until you activate the button. Choose **Unpin** on the tracked offer to clear it. Your selection is recorded the next time the game saves a checkpoint.
 
+### Configuration
+
+Edit `BepInEx/config/sfk.pinabuildcost.cfg` in your mod profile after the first launch.
+
+| Section | Setting | Default | Choices |
+| --- | --- | --- | --- |
+| HUD | Checklist | Full | **Full** shows all quantities and shortages. **MissingOnly** hides checked rows and keeps the purchase status. **Compact** shows icons, quantities, and checkboxes, with names when icons cannot fit. |
+| HUD | Placement | Automatic | **Automatic** keeps the standard collision-aware placement. **PreferLeft** and **PreferRight** try the chosen side before falling back. |
+| Notifications | ReadyNotification | false | When enabled, the game shows an alert when the pinned purchase becomes Ready. A purchase that's already Ready stays quiet. |
+| Shortcuts | KeyboardShortcut | true | Disable the pin shortcut for keyboard and mouse. The button stays clickable. |
+| Shortcuts | ControllerShortcut | true | Disable the pin shortcut for controllers. The button still supports focus and confirm. |
+
+Ready alerts are limited to once per purchase per kingdom run. A replay uses the same alert history in the same profile. The history lives in `BepInEx/config/sfk.pinabuildcost.ready`, alongside the settings, and the pin itself stays in the kingdom checkpoint.
+
 ## Compatibility
 
 - Version 0.2.3 was tested on Super Fantasy Kingdom 0.8.070. The checklist follows changes to the game’s prices, available stock and purchase rules. Mods with private inventories or their own purchase menus can add pin support through the optional integration API. If a price cannot be read, the checklist shows **Cost Unavailable**.
@@ -47,7 +61,7 @@ Get the released mod from [Thunderstore](https://thunderstore.io/c/super-fantasy
 
 **Undead, 1.5× UI scale.** The restored Storage pin shows zero of three bone. **Unpin** is focused.
 
-Captured on game 0.8.070 at 1920 × 1080 with virtual controller input.
+Captured with mod version 0.2.3 on game 0.8.070 at 1920 × 1080 with virtual controller input.
 
 ## Development
 

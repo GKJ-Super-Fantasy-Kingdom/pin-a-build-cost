@@ -56,8 +56,8 @@ The pin uses the game's button artwork and focus highlight. When another action 
 ## Local Import
 
 1. Coordinate a free test session if others are using the game. In Thunderstore Mod Manager, select **Super Fantasy Kingdom** and a disposable test profile.
-2. Use **Settings → Import local mod**, then choose `dist/PinABuildCost-0.2.3.zip`. Confirm the mod and both BepInEx dependencies are enabled. Enable Daybook in the same profile for the HUD check.
-3. Use **Start modded** and open a building plot. Each offered building should have a **Pin Cost** action. Look for `Pin a Build Cost 0.2.3 ready.` in the BepInEx log.
+2. Use **Settings → Import local mod**, then choose the candidate ZIP from the `dist` directory. Confirm the mod and both BepInEx dependencies are enabled. Enable Daybook in the same profile for the HUD check.
+3. Use **Start modded** and open a building plot. Each offered building should have a **Pin Cost** action. Check the BepInEx log for the pin mod’s startup message and candidate version.
 
 ## Controller Playtest
 

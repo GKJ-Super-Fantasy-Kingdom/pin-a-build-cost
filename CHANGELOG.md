@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4
+
+- Choose a full, missing-only, or compact checklist and a preferred side of the resource bar.
+- Optionally use the game's Ready alert once per purchase per kingdom run. Replaying a checkpoint skips alerts already shown in the same profile.
+- Turn off the keyboard or controller shortcut independently. Mouse clicks and controller confirmation on a focused pin button remain available.
+
 ## 0.2.3
 
 - Restore pin saving and Continue on Super Fantasy Kingdom 0.8.070, preserving the game's native checkpoint backup behavior.

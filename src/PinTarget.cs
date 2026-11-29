@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SuperFantasyKingdom;
 using SuperFantasyKingdom.Buildings;
 using UnityEngine;
@@ -11,13 +12,19 @@ namespace PinABuildCost
         internal readonly ResourceType Resource;
         internal readonly string Text;
         internal readonly bool IsMet;
+        private readonly string name, quantity;
 
-        internal MaterialCheck(ResourceType resource, string text, bool isMet)
+        internal MaterialCheck(ResourceType resource, string name, string quantity, long missing)
         {
             Resource = resource;
-            Text = text;
-            IsMet = isMet;
+            this.name = name;
+            this.quantity = quantity;
+            IsMet = missing <= 0;
+            Text = name + " · " + quantity + (IsMet ? "" : $" · {missing} short");
         }
+
+        internal string Caption(ChecklistMode mode, bool showIcon) =>
+            mode != ChecklistMode.Compact ? Text : showIcon ? quantity : name + " · " + quantity;
     }
 
     internal sealed class CostChecklist
@@ -32,6 +39,9 @@ namespace PinABuildCost
             Items = items;
             Status = status;
         }
+
+        internal IEnumerable<MaterialCheck> VisibleItems(ChecklistMode mode) =>
+            mode == ChecklistMode.MissingOnly ? Items.Where(item => !item.IsMet) : Items;
     }
 
     internal sealed class PinTarget
@@ -114,8 +124,7 @@ namespace PinABuildCost
                 bool met = missing <= 0;
                 allMet &= met;
                 string amount = free ? "Free" : $"{entry.Value - Math.Max(missing, 0)}/{entry.Value}";
-                if (!met) amount += $" · {missing} short";
-                items[index++] = new MaterialCheck(entry.Key, name(entry.Key) + " · " + amount, met);
+                items[index++] = new MaterialCheck(entry.Key, name(entry.Key), amount, missing);
             }
             // Native purchases can accept separate entries for the same resource. Keep
             // the total visible, but let their actual purchase predicate decide Ready.

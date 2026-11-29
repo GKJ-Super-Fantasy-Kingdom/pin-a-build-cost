@@ -111,6 +111,7 @@ internal static class Checks
             Check(wallet.Read(true, stock, name).Status == null && !wallet.Read(true, stock, name).Items[0].IsMet,
                 "global free building does not waive a mod's private wallet by default");
 
+            ConfigurationChecks.Run(Check);
             // Install and remove the shipped hooks in this separate Mono process. No game is running here.
             var harmony = new Harmony("sfk.pinabuildcost.offlinechecks");
             try

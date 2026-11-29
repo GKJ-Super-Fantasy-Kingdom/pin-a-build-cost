@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using BepInEx;
 using HarmonyLib;
 using SuperFantasyKingdom;
@@ -10,12 +11,14 @@ using UnityEngine.EventSystems;
 
 namespace PinABuildCost
 {
-    [BepInPlugin("sfk.pinabuildcost", "Pin a Build Cost", "0.2.3")]
+    [BepInPlugin("sfk.pinabuildcost", "Pin a Build Cost", "0.2.4")]
     public sealed class PinPlugin : BaseUnityPlugin
     {
         internal static PinPlugin Instance;
         internal PinTarget Pinned { get; private set; }
         internal event Action Changed;
+        private PinSettings settings;
+        private ReadyNotification ready;
         private Harmony hooks;
         private PinHud hud;
         private float refreshAt;
@@ -32,6 +35,8 @@ namespace PinABuildCost
         private void Awake()
         {
             Instance = this;
+            settings = new PinSettings(Config);
+            ready = new ReadyNotification(Path.Combine(Paths.ConfigPath, "sfk.pinabuildcost.ready"));
             hooks = new Harmony("sfk.pinabuildcost");
             try
             {
@@ -99,13 +104,15 @@ namespace PinABuildCost
             var overlays = OverlayManager.Instance;
             if (visibleRows.Count == 0 || pad == null || overlays == null || !overlays.IsOpen() ||
                 (PauseMenuManger.Instance != null && PauseMenuManger.Instance.InMenu())) return null;
+            bool controller = pad.IsGamepadInUse();
+            if (!settings.AllowsShortcut(controller)) return null;
             var panel = ActivePanel(overlays);
             if (panel == null || !panel.activeInHierarchy) return null;
             var selected = EventSystem.current?.currentSelectedGameObject;
             if (selected != null && selected.activeInHierarchy && !selected.transform.IsChildOf(panel.transform))
                 return null;
             var focused = selected == null ? null : selected.GetComponentInParent<PinCardLink>()?.Row;
-            var underMouse = hovered != null && !pad.IsGamepadInUse() ? hovered.Row : null;
+            var underMouse = hovered != null && !controller ? hovered.Row : null;
             int count = 0;
             PinRow only = null, pointer = null;
             foreach (var row in visibleRows)
@@ -155,6 +162,7 @@ namespace PinABuildCost
 
         private void Set(PinTarget target)
         {
+            if (target?.IsSameOffer(Pinned) != true) ready?.Reset();
             pendingRestore = pendingCustom = null;
             customOwner = null;
             Pinned = target;
@@ -218,15 +226,33 @@ namespace PinABuildCost
                     if (header != null) hud = PinHud.Create(header);
                     if (hud == null) return;
                 }
-                hud.Show(Pinned.Title, Pinned.Read(ResourceManager.Instance.IsEverythingFree(),
-                    type => ResourceManager.Instance.GetResourceAvailableAmount(type), ResourceName));
+                var checklist = Pinned.Read(ResourceManager.Instance.IsEverythingFree(),
+                    type => ResourceManager.Instance.GetResourceAvailableAmount(type), ResourceName);
+                hud.Show(Pinned.Title, checklist, settings.Checklist.Value, settings.Placement.Value);
+                NotifyReady(checklist);
             }
             catch (Exception ex)
             {
-                hud?.Show(Pinned.Title, CostChecklist.Unavailable);
+                hud?.Show(Pinned.Title, CostChecklist.Unavailable, settings.Checklist.Value, settings.Placement.Value);
                 Report(ex);
                 refreshAt = Time.unscaledTime + 1;
             }
+        }
+
+        private void NotifyReady(CostChecklist checklist)
+        {
+            if (!settings.ReadyNotification.Value)
+            {
+                ready.Reset();
+                return;
+            }
+            var alerts = AlertManager.Instance;
+            if (alerts == null || !GameManager.Instance.IsGameLoaded() || DaytimeManager.Instance?.IsLoading() == true ||
+                !ready.ReachedReady(checklist)) return;
+            TryAttach(() => {
+                if (ready.TryRecord(GameDataManager.Instance?.GetRunID(), RaceManager.Instance.GetRace(),
+                    CheckpointOffer.Capture(Pinned))) alerts.DisplayMessage("Build Cost Ready", Pinned.Title);
+            });
         }
 
         private static string ResourceName(ResourceType type)

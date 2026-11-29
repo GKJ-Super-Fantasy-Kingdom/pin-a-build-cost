@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SuperFantasyKingdom;
 using SuperFantasyKingdom.UI;
@@ -13,6 +14,7 @@ namespace PinABuildCost
         private Image[] selectionHeader, tabsHeader;
         private CanvasGroup visibility;
         private bool sizeDirty;
+        private HudPlacement placement;
         private Rect lastScreen, lastBar, lastReserved, lastObstacle;
         private readonly List<Image> headerDetails = new List<Image>();
         private Rect[] detailBounds;
@@ -24,6 +26,7 @@ namespace PinABuildCost
             internal Text Caption;
             internal ChecklistMark Mark;
             internal Image Icon;
+            internal string IconCaption, NamedCaption;
         }
         private readonly List<MaterialRow> materials = new List<MaterialRow>();
         private static readonly Color32 MetColor = new Color32(189, 228, 155, 255);
@@ -104,17 +107,19 @@ namespace PinABuildCost
             return hud;
         }
 
-        internal void Show(string title, CostChecklist checklist)
+        internal void Show(string title, CostChecklist checklist, ChecklistMode mode, HudPlacement preference)
         {
             gameObject.SetActive(true);
-            sizeDirty |= label.text != title || status.text != (checklist.Status ?? "");
+            sizeDirty |= label.text != title || status.text != (checklist.Status ?? "") || placement != preference;
+            placement = preference;
             label.text = title;
             status.text = checklist.Status ?? "";
             status.color = checklist.Status == CostChecklist.Ready ? MetColor : ShortColor;
             status.gameObject.SetActive(checklist.Status != null);
-            statusRule.enabled = checklist.Status != null && checklist.Items.Length > 0;
-            for (int i = 0; i < checklist.Items.Length; i++)
+            int count = 0;
+            foreach (var item in checklist.VisibleItems(mode))
             {
+                int i = count++;
                 if (i == materials.Count)
                 {
                     var caption = Instantiate(label, frame);
@@ -135,18 +140,21 @@ namespace PinABuildCost
                     materials.Add(new MaterialRow { Caption = caption, Mark = mark, Icon = icon });
                     sizeDirty = true;
                 }
-                var item = checklist.Items[i];
                 var row = materials[i];
                 var sprite = RaceManager.Instance.GetResourceIcon(item.Resource);
-                sizeDirty |= !row.Caption.gameObject.activeSelf || row.Caption.text != item.Text ||
+                string named = item.Caption(mode, false);
+                string withIcon = item.Caption(mode, true);
+                sizeDirty |= !row.Caption.gameObject.activeSelf || row.NamedCaption != named || row.IconCaption != withIcon ||
                     (row.Icon.sprite == null) != (sprite == null);
                 row.Caption.gameObject.SetActive(true);
-                row.Caption.text = item.Text;
+                row.NamedCaption = named;
+                row.IconCaption = withIcon;
                 row.Caption.color = item.IsMet ? MetColor : ShortColor;
                 row.Mark.IsMet = item.IsMet;
                 row.Icon.sprite = sprite;
             }
-            for (int i = checklist.Items.Length; i < materials.Count; i++)
+            statusRule.enabled = checklist.Status != null && count > 0;
+            for (int i = count; i < materials.Count; i++)
             {
                 sizeDirty |= materials[i].Caption.gameObject.activeSelf;
                 materials[i].Caption.gameObject.SetActive(false);
@@ -164,9 +172,6 @@ namespace PinABuildCost
         {
             var screen = Bounds(viewport);
             var reserved = book != null && book.gameObject.activeInHierarchy ? Bounds(book) : bar.rect;
-            float top = bar.rect.yMin - 6;
-            // Keep the side HUDs clear. Check the preferred side first, then the opposite one.
-            float inset = screen.width * 0.16f;
             var panel = selection != null && selection.gameObject.activeInHierarchy ? selection : tabs;
             if (empty != null && empty.gameObject.activeInHierarchy && empty.childCount > 0)
                 panel = empty.GetChild(empty.childCount - 1) as RectTransform;
@@ -180,13 +185,24 @@ namespace PinABuildCost
             lastBar = bar.rect;
             lastReserved = reserved;
             lastObstacle = obstacle;
-            bool placed = Place(screen.xMin + (sideHidden ? 8 : inset), Mathf.Min(bar.rect.xMin, reserved.xMin) - 6,
-                top, screen.yMin, obstacle, true) ||
-                Place(Mathf.Max(bar.rect.xMax, reserved.xMax) + 6, screen.xMax - inset,
-                    top, screen.yMin, obstacle, false);
-            visibility.alpha = placed ? 1 : 0;
+            visibility.alpha = PlaceBesideBar(screen, reserved, obstacle, sideHidden) ? 1 : 0;
             sizeDirty = false;
         }
+
+        private bool PlaceBesideBar(Rect screen, Rect reserved, Rect obstacle, bool sideHidden)
+        {
+            float top = bar.rect.yMin - 6;
+            // Keep the side HUDs clear on both sides, including after falling back.
+            float inset = screen.width * 0.16f;
+            return TryPlaceSides(placement,
+                () => Place(screen.xMin + (sideHidden ? 8 : inset), Mathf.Min(bar.rect.xMin, reserved.xMin) - 6,
+                    top, screen.yMin, obstacle, true),
+                () => Place(Mathf.Max(bar.rect.xMax, reserved.xMax) + 6, screen.xMax - inset,
+                    top, screen.yMin, obstacle, false));
+        }
+
+        internal static bool TryPlaceSides(HudPlacement preference, Func<bool> left, Func<bool> right) =>
+            preference == HudPlacement.PreferRight ? right() || left() : left() || right();
 
         private void TrackDetails(Transform group)
         {
@@ -282,6 +298,7 @@ namespace PinABuildCost
                     if (!row.Caption.gameObject.activeSelf) continue;
                     bool showIcon = width >= 200 && row.Icon.sprite != null;
                     row.Icon.enabled = showIcon;
+                    row.Caption.text = showIcon ? row.IconCaption : row.NamedCaption;
                     int left = showIcon ? 59 : 35;
                     row.Mark.rectTransform.anchoredPosition = new Vector2(12 - left, -3);
                     PlaceLine(row.Caption, left);

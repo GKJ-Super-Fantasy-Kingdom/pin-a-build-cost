@@ -15,6 +15,7 @@ Pin a building or upgrade to keep its material checklist beside the resource bar
 1. Open a construction card or supported upgrade and choose **Pin Cost**. Click it with the mouse, or focus it with a controller and use the game’s confirm button.
 2. For the shortcut, focus the offer and press **Tab** on keyboard, **Y** on Xbox, or **Triangle** on PlayStation by default. A panel with one offer also accepts the shortcut from another control, such as **Cancel** in Repair Church.
 3. Choose **Replace Pin** on another offer to switch targets. Moving focus there keeps your original pin until you activate the button. Choose **Unpin** on the tracked offer to clear it. Your selection is recorded the next time the game saves a checkpoint.
+4. To customize the HUD, edit your profile’s `BepInEx/config/sfk.pinabuildcost.cfg` file after the first launch. **Checklist** defaults to Full, with MissingOnly and Compact as alternatives. **Placement** defaults to Automatic, with PreferLeft and PreferRight as preferences that still leave room for native UI. **ReadyNotification** is off by default and alerts once per purchase per run when it becomes Ready. **KeyboardShortcut** and **ControllerShortcut** are on by default and can be disabled separately. The pin buttons still work by mouse click or focused controller confirm.
 
 ## Screenshots
 
@@ -26,7 +27,7 @@ Pin a building or upgrade to keep its material checklist beside the resource bar
 
 **Undead, 1.5× UI scale.** The restored Storage pin shows zero of three bone. **Unpin** is focused.
 
-Captured on game 0.8.070 at 1920 × 1080 with virtual controller input.
+Captured with mod version 0.2.3 on game 0.8.070 at 1920 × 1080 with virtual controller input.
 
 ## Compatibility
 
