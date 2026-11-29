@@ -9,12 +9,13 @@ import tempfile
 from shutil import copyfile
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--game", type=Path, default=Path(r"D:\SteamLibrary\steamapps\common\Super Fantasy Kingdom"))
-parser.add_argument("--profile", type=Path, default=Path(os.environ["APPDATA"]) /
-                    "Thunderstore Mod Manager/DataFolder/SuperFantasyKingdom/profiles/Daybook Dev")
+parser.add_argument("--game", type=Path, default=os.environ.get("GameDir") or None)
+parser.add_argument("--profile", type=Path, default=os.environ.get("ProfileDir") or None)
 parser.add_argument("--lone-bonfire", type=Path, help="Optional released LoneBonfire 1.1.1 DLL for the paired eligibility fixture")
 parser.add_argument("--checkpoint-copy", type=Path, help="Optional copy of a kingdom .data checkpoint; tests write only in a temporary profile")
 args = parser.parse_args()
+if args.game is None or args.profile is None:
+    parser.error("set GameDir and ProfileDir or pass --game and --profile")
 if args.lone_bonfire:
     os.environ["PIN_TEST_LONE_BONFIRE"] = str(args.lone_bonfire.resolve(strict=True))
 else:
