@@ -11,7 +11,7 @@ using UnityEngine.EventSystems;
 
 namespace PinABuildCost
 {
-    [BepInPlugin("sfk.pinabuildcost", "Pin a Build Cost", "0.2.4")]
+    [BepInPlugin("sfk.pinabuildcost", "Pin a Build Cost", "0.2.5")]
     public sealed class PinPlugin : BaseUnityPlugin
     {
         internal static PinPlugin Instance;
@@ -34,6 +34,15 @@ namespace PinABuildCost
 
         private void Awake()
         {
+            const string testedGameVersion = "0.8.071";
+            var runningGameVersion = UnityEngine.Application.version;
+            if (!System.Version.TryParse(runningGameVersion, out var gameVersion) ||
+                gameVersion > new System.Version(testedGameVersion))
+            {
+                Logger.LogWarning($"Super Fantasy Kingdom {runningGameVersion} is untested for this mod. " +
+                    $"Last tested on {testedGameVersion}. If you encounter an issue while playing with this mod, report it at https://github.com/GKJ-Super-Fantasy-Kingdom/pin-a-build-cost/issues");
+            }
+
             Instance = this;
             settings = new PinSettings(Config);
             ready = new ReadyNotification(Path.Combine(Paths.ConfigPath, "sfk.pinabuildcost.ready"));

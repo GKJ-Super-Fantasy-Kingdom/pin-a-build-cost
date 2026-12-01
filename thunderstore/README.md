@@ -31,6 +31,8 @@ Captured with mod version 0.2.3 on game 0.8.070 at 1920 × 1080 with virtual con
 
 ## Compatibility
 
+Runs on Super Fantasy Kingdom **0.8.071**.
+
 - Built for Super Fantasy Kingdom **0.8.070**. Pins restore on Continue in both Human and Undead kingdoms.
 - [Daybook](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/Daybook/), [Production Bottlenecks](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/ProductionBottlenecks/), and [Worker Presets](https://thunderstore.io/c/super-fantasy-kingdom/p/GKJ/WorkerPresets/) can share the building panel and HUD with a pin.
 - With [Lone Bonfire](https://thunderstore.io/c/super-fantasy-kingdom/p/ownlyme/LoneBonfire/), a second bonfire can show **Requirements Pending** even when you have the materials.
